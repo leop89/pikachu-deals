@@ -53,9 +53,9 @@ Useful settings in `config.json`: `discount`, `min_saving`, `max_price`, `min_fe
 - Cards are identified from the title alone. Raw cards with no stated condition are priced as lightly played. Always check the photos.
 - Only US listings in US dollars are searched.
 
-## The web page
+## The website
 
-`docs/index.html` is a stand-alone checker: paste a listing title and price to see if it is a deal. It has its own copy of the prices, so update it when you change `config.json`.
+`docs/index.html` is a stand-alone site. Pick your printing on a drawn card, open filtered eBay searches for it, check whether a listing is a deal, and keep a shortlist (saved in your own browser). It has its own copy of the prices, so update it when you change `config.json`.
 
 ## Tests
 
