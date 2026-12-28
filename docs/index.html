@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pikachu deal checker</title>
+<meta name="claude:search" content="A price checker for vintage English Pikachu trading cards. Paste an eBay listing title, price and shipping to see which card it is, its usual price and the most to pay. A discount slider updates a table of target prices for Base Set and Jungle printings. Bright yellow page with large verdicts; also a deal calculator or card price guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1a12);--ink:light-dark(#1b1a17,#f6f1dc);--sun:light-dark(#ffd91a,#4a3d00);--red:light-dark(#c8201a,#ff8a7d);--line:light-dark(#d9d5c4,#4b4633);--field:light-dark(#fff,#29261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1100px;margin:auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 20px}h2{font-size:26px;margin:0 0 6px}p{max-width:65ch;margin:0 0 16px}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,select,button{font:inherit;color:var(--ink);background:var(--field);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:8px 12px;width:100%}
+button{width:auto;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.top{background:var(--sun)}.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#out{border-top:4px solid var(--ink);padding-top:14px}#verdict{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;margin-bottom:12px}
+#out dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}#out dd{margin:0;font-weight:700}#out ul{padding-left:20px;margin:14px 0 0}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band top"><div class="in"><h1>Is this Pikachu a deal?</h1><div class="two">
+<div><label for="title">Listing title</label><input id="title" maxlength="200" autocomplete="off" value="Pikachu Jungle 60/64 1st Edition PSA 9 MINT">
+<div class="nums"><div><label for="price">Price ($)</label><input id="price" type="number" min="0" step="0.01" value="95"></div>
+<div><label for="ship">Shipping ($)</label><input id="ship" type="number" min="0" step="0.01" value="4.50"></div>
+<div><label for="type">Listed as</label><select id="type"><option value="graded">Graded</option><option value="raw">Raw</option></select></div></div>
+<div>Try a made-up example</div><div class="ex" id="ex"></div></div>
+<div id="out" aria-live="polite"><div id="verdict"></div><dl id="facts"></dl><ul id="notes"></ul></div>
+</div></div></section>
+<style>.ctl{display:flex;align-items:center;gap:16px;max-width:520px;margin:18px 0 24px}.ctl label{flex:none;margin:0}.ctl input{padding:0;border:0;background:none;accent-color:var(--red)}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:left}
+td b{display:block;font-size:19px}td span{opacity:.75;font-size:14px}@media(max-width:600px){th,td{padding:10px 4px;font-size:14px}td b{font-size:16px}td span{font-size:13px}}</style>
+<section class="band"><div class="in"><h2>The most to pay, shipping included</h2>
+<p>Large figures are your limit. Small figures are the usual price, estimated on 28 December 2026 from public price guides, which often disagree. Check recent eBay sold listings before spending real money.</p>
+<div class="ctl"><label for="disc">Discount wanted: <span id="dv"></span></label><input id="disc" type="range" min="5" max="50" step="5" value="20"></div>
+<table><thead><tr><th>Card</th><th>Raw, near mint</th><th>PSA 9</th><th>PSA 10</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="band" style="background:var(--sun)"><div class="in"><h2>How it reads a listing</h2>
+<p>It goes by the title alone, so photos still decide. If the title doesn't say which version it is, it assumes the cheaper one. Raw cards with no stated condition are priced as lightly played. A deal must beat the usual price by your discount and by at least $5.</p></div></section>
+<script>
+{
+/*LOGIC*/
+const CFG={"min_saving":5,"suspicious_below":0.35,"condition_multipliers":{"NM":1.0,"LP":0.75,"MP":0.5,"HP":0.35,"DMG":0.2},"cards":{"base_unlimited":{"name":"Base Set 58/102 Unlimited","prices":{"raw NM":5,"PSA 9":85,"PSA 10":519}},"base_shadowless_yellow":{"name":"Base Set Shadowless, yellow cheeks","prices":{"raw NM":50,"PSA 9":142,"PSA 10":700}},"base_shadowless_red":{"name":"Base Set Shadowless, red cheeks","prices":{"raw NM":50,"PSA 7":110,"PSA 9":300,"PSA 10":1980}},"base_1st_yellow":{"name":"Base Set 1st Edition, yellow cheeks","prices":{"raw NM":209,"PSA 10":3850}},"base_1st_red":{"name":"Base Set 1st Edition, red cheeks","prices":{"raw NM":330,"PSA 9":2070,"PSA 10":13000}},"jungle_unlimited":{"name":"Jungle 60/64 Unlimited","prices":{"raw NM":5,"PSA 9":56,"PSA 10":270}},"jungle_1st":{"name":"Jungle 60/64 1st Edition","prices":{"raw NM":17,"PSA 8":74,"PSA 9":150,"PSA 10":1140}},"jungle_w_stamp":{"name":"Jungle W stamp promo","prices":{}},"base_set_2":{"name":"Base Set 2 87/130","prices":{}},"neo_genesis":{"name":"Neo Genesis 70/111","prices":{}},"neo_genesis_1st":{"name":"Neo Genesis 70/111 1st Edition","prices":{}},"legendary_collection":{"name":"Legendary Collection 86/110","prices":{}},"wotc_promo":{"name":"Wizards Black Star promo","prices":{}}},"exclude_words":["japanese","japan","korean","chinese","german","french","italian","spanish","portuguese","dutch","thai","celebrations","evolutions","classic collection","25th","25th anniversary","30th","30th anniversary","xy","sword","scarlet","violet","sun & moon","151","2016","2021","2022","2023","2024","2025","2026","proxy","custom","replica","reprint","orica","fan art","fake","metal","gold plated","jumbo","sticker","topps","magnet","digital","code card","lot","bundle","set of","choose","pick","you pick","repack","mystery","empty slab","case only","raichu"]};
+const norm=t=>t.toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ').trim();
+const NEG=/\b(?:not|non|no)[\s-]+(?:a\s+)?(?:1st(?:\s+ed(?:ition)?)?|first\s+edition|shadowless)\b/g;
+const GR=/\b(psa|bgs|cgc|sgc|tag|ace)\b[\s:-]*(?:(?:gem|mint|mt|nm|near|pristine|graded|grade|ex|vg|good)[\s\/-]*)*(10|[1-9](?:\.5)?)(?![\d\/.])/;
+const CO=[['DMG',/\b(?:damaged?|dmg|creased?|poor)\b/],['HP',/\b(?:hp|heavily played|heavy play)\b(?!\s*\d)/],['MP',/\b(?:mp|moderately played|moderate play|played)\b/],['LP',/\b(?:lp|lightly played|light play|excellent)\b/],['NM',/\b(?:nm|near mint|mint)\b/]];
+const identify=title=>{const t=norm(title).replace(NEG,' '),h=r=>r.test(t),first=h(/\b(?:1st\s*ed(?:ition)?|first\s+ed(?:ition)?|1st)\b/),sh=t.includes('shadowless'),red=h(/\bred[\s-]*cheeks?\b/);
+if(h(/\b87\/130\b|\bbase set (?:2|ii)\b(?!\d|\/)/))return'base_set_2';
+if(h(/\b70\/111\b|\bneo genesis\b/))return first?'neo_genesis_1st':'neo_genesis';
+if(h(/\b86\/110\b|\blegendary collection\b/))return'legendary_collection';
+if(h(/\b60\/64\b|\bjungle\b/))return h(/\bw[\s-]*(?:stamp|promo)|\bduelist\b/)?'jungle_w_stamp':first?'jungle_1st':'jungle_unlimited';
+if(h(/\bblack star\b|\bwizards promo\b|\bwotc promo\b|\be3\b/))return'wotc_promo';
+if(t.includes('58/102')||sh||(t.includes('base set')&&h(/\b1999\b|\bwotc\b|\bwizards\b|#\s?58\b/)))return first?(red?'base_1st_red':'base_1st_yellow'):red?'base_shadowless_red':sh?'base_shadowless_yellow':'base_unlimited';
+return null};
+const excluded=title=>CFG.exclude_words.find(w=>new RegExp('(?<!\\w)'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\w)').test(norm(title)));
+const check=(title,price,ship,graded,disc)=>{const t=norm(title),bad=excluded(title);
+if(!/\bpi(?:ka|cka)ch(?:u|oo)\b/.test(t))return{v:'Not a Pikachu title'};
+if(bad)return{v:'Skipped',notes:[`The title says "${bad}", which usually means a modern, foreign, fake or multi-card listing.`]};
+const k=identify(title);if(!k)return{v:'Card not recognised',notes:['Add the set name or card number, such as 58/102 or 60/64.']};
+const c=CFG.cards[k],g=t.match(GR),notes=[];let label,comp;
+if(graded){label=g?g[1].toUpperCase()+' '+g[2]:'Graded, grade unclear';comp=g?c.prices[label]:undefined}
+else{const q=(CO.find(([,r])=>r.test(t))||[])[0];label='Raw '+(q||'(condition not stated)');comp=c.prices['raw NM'];if(comp!==undefined)comp*=CFG.condition_multipliers[q||'LP'];if(g)notes.push('The title mentions a grade, but the card is listed as raw.')}
+const total=price+ship,r={card:c.name,label,comp,total,notes};
+if(comp===undefined)return{...r,v:'No target price',notes:[...notes,'Look up recent eBay sold listings for this one.']};
+r.max=Math.min(comp*(1-disc),comp-CFG.min_saving);r.deal=total<=r.max&&r.max-ship>0;
+r.v=r.deal?'Yes, a deal':total<comp?'Close, but no':'No, too much';
+if(r.deal&&total<comp*CFG.suspicious_below)notes.push('Very cheap for this card. Check the photos for a fake or the wrong version.');
+if(k==='base_shadowless_red'&&!t.includes('shadowless'))notes.push('Red cheeks, but not called shadowless. Check the photo.');
+return r};
+/*END*/
+const $=i=>document.getElementById(i),usd=n=>n<0?'$0':'$'+n.toLocaleString('en-US',{minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0});
+const EX=[['Shadowless red cheeks','1999 Pokemon Base Set Shadowless Red Cheeks Pikachu 58/102 PSA 9',215,5,'graded'],['Too cheap 1st Edition','Pikachu 1st Edition Red Cheeks Base Set 58/102 NM',60,0,'raw'],['Overpriced','Pikachu Jungle 60/64 PSA 10 GEM MINT',340,6,'graded'],['Modern reprint','Pikachu 58/102 Celebrations Classic Collection',2,1,'raw']];
+const draw=()=>{const d=$('disc').value/100;$('dv').textContent=$('disc').value+'%';
+const p=parseFloat($('price').value),s=parseFloat($('ship').value)||0;
+const r=p>=0?check($('title').value,p,s,$('type').value==='graded',d):{v:'Enter a price'};
+$('verdict').textContent=r.v;$('facts').replaceChildren();$('notes').replaceChildren();
+const f=r.card?[['Card',r.card],['Condition',r.label],['Total cost',usd(r.total)]]:[];
+if(r.comp!==undefined)f.push(['Usual price','about '+usd(r.comp)],['Most to pay',r.max>0?usd(r.max)+' with shipping':'Too cheap a card to save $5 on']);
+for(const[a,b]of f){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;$('facts').append(x,y)}
+for(const n of r.notes||[]){const x=document.createElement('li');x.textContent=n;$('notes').append(x)}
+const cell=v=>{if(v===undefined)return'<td><span>No price</span></td>';const m=Math.min(v*(1-d),v-CFG.min_saving);return`<td><b>${m>0?usd(m):'Skip'}</b><span>${usd(v)}</span></td>`};
+$('rows').innerHTML=Object.values(CFG.cards).filter(c=>Object.keys(c.prices).length).map(c=>`<tr><td>${c.name}</td>${['raw NM','PSA 9','PSA 10'].map(k=>cell(c.prices[k])).join('')}</tr>`).join('')};
+$('ex').innerHTML=EX.map((e,i)=>`<button type="button" data-i="${i}">${e[0]}</button>`).join('');
+$('ex').addEventListener('click',e=>{const x=EX[e.target.dataset.i];if(!x)return;['title','price','ship','type'].forEach((id,i)=>{$(id).value=x[i+1];$(id).dispatchEvent(new Event('input',{bubbles:true}))})});
+for(const i of['title','price','ship','type','disc'])$(i).addEventListener('input',draw);
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

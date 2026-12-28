@@ -1,0 +1,41 @@
+{
+  "discount": 0.20,
+  "min_saving": 5,
+  "max_price": 1000,
+  "auction_hours": 25,
+  "suspicious_below": 0.35,
+  "assumed_shipping": 5,
+  "min_feedback_percent": 98,
+  "min_feedback_score": 20,
+  "pages_per_search": 3,
+  "prices_checked": "2026-12-28",
+  "condition_multipliers": { "NM": 1.0, "LP": 0.75, "MP": 0.5, "HP": 0.35, "DMG": 0.2 },
+  "cards": {
+    "base_unlimited": { "name": "Base Set 58/102 Unlimited", "prices": { "raw NM": 5, "PSA 9": 85, "PSA 10": 519 } },
+    "base_shadowless_yellow": { "name": "Base Set Shadowless, yellow cheeks", "prices": { "raw NM": 50, "PSA 9": 142, "PSA 10": 700 } },
+    "base_shadowless_red": { "name": "Base Set Shadowless, red cheeks", "prices": { "raw NM": 50, "PSA 7": 110, "PSA 9": 300, "PSA 10": 1980 } },
+    "base_1st_yellow": { "name": "Base Set 1st Edition, yellow cheeks", "prices": { "raw NM": 209, "PSA 10": 3850 } },
+    "base_1st_red": { "name": "Base Set 1st Edition, red cheeks", "prices": { "raw NM": 330, "PSA 9": 2070, "PSA 10": 13000 } },
+    "jungle_unlimited": { "name": "Jungle 60/64 Unlimited", "prices": { "raw NM": 5, "PSA 9": 56, "PSA 10": 270 } },
+    "jungle_1st": { "name": "Jungle 60/64 1st Edition", "prices": { "raw NM": 17, "PSA 8": 74, "PSA 9": 150, "PSA 10": 1140 } },
+    "jungle_w_stamp": { "name": "Jungle W stamp promo", "prices": {} },
+    "base_set_2": { "name": "Base Set 2 87/130", "prices": {} },
+    "neo_genesis": { "name": "Neo Genesis 70/111", "prices": {} },
+    "neo_genesis_1st": { "name": "Neo Genesis 70/111 1st Edition", "prices": {} },
+    "legendary_collection": { "name": "Legendary Collection 86/110", "prices": {} },
+    "wotc_promo": { "name": "Wizards Black Star promo", "prices": {} }
+  },
+  "searches": [
+    "pikachu 58/102", "pikachu base set 1999", "pikachu shadowless", "pikachu 1st edition",
+    "pikachu jungle", "pikachu wotc", "pikachu black star promo", "pikachu neo genesis",
+    "pikachu legendary collection", "pickachu"
+  ],
+  "exclude_words": [
+    "japanese", "japan", "korean", "chinese", "german", "french", "italian", "spanish", "portuguese", "dutch", "thai",
+    "celebrations", "evolutions", "classic collection", "25th", "25th anniversary", "30th", "30th anniversary",
+    "xy", "sword", "scarlet", "violet", "sun & moon", "151", "2016", "2021", "2022", "2023", "2024", "2025", "2026",
+    "proxy", "custom", "replica", "reprint", "orica", "fan art", "fake", "metal", "gold plated", "jumbo", "sticker",
+    "topps", "magnet", "digital", "code card", "lot", "bundle", "set of", "choose", "pick", "you pick", "repack", "mystery",
+    "empty slab", "case only", "raichu"
+  ]
+}

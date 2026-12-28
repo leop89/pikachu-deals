@@ -1,0 +1,7 @@
+report.html
+keys.json
+seen.json
+.env
+*.key
+__pycache__/
+.DS_Store
