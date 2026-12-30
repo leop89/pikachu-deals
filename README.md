@@ -12,13 +12,6 @@ python pikachu_deals.py --demo --open
 
 The listings in demo mode are made up. On a Mac, use `python3`.
 
-## When eBay approves your account
-
-1. On developer.ebay.com, create a **Production** keyset (not Sandbox).
-2. eBay may keep the keyset disabled until you deal with "Marketplace Account Deletion" notifications. You either subscribe or claim an exemption. Read the exemption wording before you choose: this tool saves item IDs and prices for 90 days, plus the latest report. It never saves seller usernames.
-3. Run `python pikachu_deals.py --setup` and paste the App ID and Cert ID. They are saved in `.pikachu-deals` in your home folder, outside this project. Never commit them.
-4. Run `python pikachu_deals.py --open`.
-
 ## Run it every day at 9:00
 
 The computer must be on at that time.
