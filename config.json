@@ -16,7 +16,7 @@
     "base_shadowless_red": { "name": "Base Set Shadowless, red cheeks", "prices": { "raw NM": 50, "PSA 7": 110, "PSA 9": 300, "PSA 10": 1980 } },
     "base_1st_yellow": { "name": "Base Set 1st Edition, yellow cheeks", "prices": { "raw NM": 209, "PSA 10": 3850 } },
     "base_1st_red": { "name": "Base Set 1st Edition, red cheeks", "prices": { "raw NM": 330, "PSA 9": 2070, "PSA 10": 13000 } },
-    "jungle_unlimited": { "name": "Jungle 60/64 Unlimited", "prices": { "raw NM": 5, "PSA 9": 56, "PSA 10": 270 } },
+    "jungle_unlimited": { "name": "Jungle 60/64 Unlimited", "prices": { "raw NM": 5, "PSA 9": 56, "PSA 10": 540 } },
     "jungle_1st": { "name": "Jungle 60/64 1st Edition", "prices": { "raw NM": 17, "PSA 8": 74, "PSA 9": 150, "PSA 10": 1140 } },
     "jungle_w_stamp": { "name": "Jungle W stamp promo", "prices": {} },
     "base_set_2": { "name": "Base Set 2 87/130", "prices": {} },
